@@ -9,6 +9,13 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@fontsource/comic-neue": "^6.0.0",
+    "@fontsource/figtree": "^6.0.1",
+    "@fontsource/luckiest-guy": "^6.0.0",
+    "@fontsource/nunito": "^6.0.2",
+    "@fontsource/rajdhani": "^6.0.0",
+    "@fontsource/titan-one": "^6.0.1",
+    "@fontsource/unbounded": "^6.0.2",
     "@fortawesome/fontawesome-svg-core": "^6.7.2",
     "@fortawesome/free-solid-svg-icons": "^6.7.2",
     "@fortawesome/react-fontawesome": "^0.2.2",

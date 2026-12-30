@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
+import type { PointerEvent } from "react";
+import { motion, useReducedMotion, useSpring } from "framer-motion";
 import Link from "next/link";
 
     interface HeroProps {
@@ -8,9 +9,29 @@ import Link from "next/link";
 }
 
 export default function Hero({ isScrolled = false }: HeroProps) {
+  const reducedMotion = useReducedMotion();
+  const rotateX = useSpring(0, { stiffness: 120, damping: 14 });
+  const rotateY = useSpring(0, { stiffness: 120, damping: 14 });
+
+  // The monitor turns towards the cursor
+  const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
+    if (reducedMotion || event.pointerType !== "mouse") return;
+    const box = event.currentTarget.getBoundingClientRect();
+    rotateY.set(((event.clientX - box.left) / box.width - 0.5) * 30);
+    rotateX.set(((event.clientY - box.top) / box.height - 0.5) * -24);
+  };
+
+  const handlePointerLeave = () => {
+    rotateX.set(0);
+    rotateY.set(0);
+  };
+
   return (
     <motion.section 
-      className="relative h-screen w-full flex flex-col-reverse md:flex-row items-center md:justify-between gap-5 md:bottom-0 bottom-24 max-w-6xl mx-auto px-6 pt-32 pb-24 overflow-hidden"
+      id="home"
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="relative min-h-svh w-full flex flex-col-reverse sm:flex-row items-center justify-center sm:justify-between gap-8 max-w-6xl mx-auto px-6 pt-28 md:pt-32 pb-28 md:pb-24 overflow-hidden"
       animate={{
         opacity: isScrolled ? 0.3 : 1,
         y: isScrolled ? -100 : 0,
@@ -27,7 +48,7 @@ export default function Hero({ isScrolled = false }: HeroProps) {
           <img
             src="/Group 4.png"
             alt="Background Logo"
-            className="w-96 h-96 object-contain opacity-85"
+            className="w-72 h-72 md:w-96 md:h-96 object-contain opacity-85"
           />
         </div>
         {/* Large Circle */}
@@ -36,7 +57,7 @@ export default function Hero({ isScrolled = false }: HeroProps) {
 
         {/* Blue Angular Shape */}
         <svg
-          className="absolute top-1/4 right-0 w-80 h-80 text-blue-500 opacity-70"
+          className="absolute top-28 md:top-1/4 right-0 w-48 h-48 md:w-64 md:h-64 lg:w-80 lg:h-80 text-blue-500 opacity-70"
           viewBox="0 0 200 200"
           fill="none"
         >
@@ -49,9 +70,9 @@ export default function Hero({ isScrolled = false }: HeroProps) {
         </svg>
 
         {/* Small decorative elements */}
-        <div className="absolute top-1/3 left-10 w-4 h-4 bg-blue-500 rounded-full opacity-60"></div>
-        <div className="absolute top-1/2 left-20 w-2 h-2 bg-gray-400 rounded-full opacity-50"></div>
-        <div className="absolute bottom-1/3 right-1/3 w-3 h-3 bg-blue-400 rounded-full opacity-40"></div>
+        <div className="hidden lg:block absolute top-1/3 left-10 w-4 h-4 bg-blue-500 rounded-full opacity-60"></div>
+        <div className="hidden lg:block absolute top-1/2 left-20 w-2 h-2 bg-gray-400 rounded-full opacity-50"></div>
+        <div className="hidden md:block absolute bottom-1/3 right-1/3 w-3 h-3 bg-blue-400 rounded-full opacity-40"></div>
 
         {/* Additional geometric lines */}
         <div className="absolute top-20 left-1/4 w-32 h-px bg-gradient-to-r from-blue-400 to-transparent opacity-50"></div>
@@ -62,11 +83,11 @@ export default function Hero({ isScrolled = false }: HeroProps) {
         initial="hidden"
         animate="show"
         variants={containerVariants}
-        className="w-full md:w-1/2 text-center md:text-left"
+        className="w-full sm:w-1/2 text-center sm:text-left"
       >
         <motion.h1
           variants={itemVariants}
-          className="text-4xl md:text-6xl font-bold text-gray-900 mb-4 relative z-10"
+          className="text-[clamp(2.25rem,11vw,3rem)] leading-[1.1] sm:text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-4 relative z-10"
         >
           <span className="text-gray-900">ui/ux designer</span>
           <br />
@@ -74,10 +95,11 @@ export default function Hero({ isScrolled = false }: HeroProps) {
         </motion.h1>
         <motion.p
           variants={itemVariants}
-          className="text-gray-600 text-lg md:text-xl mb-8 max-w-lg relative z-10"
+          className="text-gray-600 text-base sm:text-lg lg:text-xl mb-8 max-w-lg mx-auto sm:mx-0 relative z-10"
         >
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-          eiusmod tempor incididunt ut labore et dolore magna aliqua.
+          I&apos;m Tejas Najare, a software developer and engineering student in
+          Mumbai. I build full-stack web apps, backend systems, and interactive
+          3D and VR experiences.
         </motion.p>
         <motion.div variants={itemVariants} className="relative z-10">
           <Link href="#projectsection" className="inline-flex items-center group">
@@ -109,15 +131,16 @@ export default function Hero({ isScrolled = false }: HeroProps) {
         initial={{ opacity: 0, x: 50 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 1 }}
-        className="w-full md:w-1/2 mb-12 md:mb-0 flex justify-center relative z-10"
+        className="w-full sm:w-1/2 flex justify-center relative z-10"
       >
         {/* Computer Monitor SVG */}
-        <div className="relative">
+        <motion.div
+          className="relative"
+          style={{ rotateX, rotateY, transformPerspective: 700 }}
+        >
           <svg
-            width="300"
-            height="200"
             viewBox="0 0 300 200"
-            className="drop-shadow-lg"
+            className="w-[min(300px,62vw)] sm:w-[min(300px,38vw)] h-auto drop-shadow-lg"
           >
             {/* Monitor Screen */}
             <rect
@@ -156,7 +179,7 @@ export default function Hero({ isScrolled = false }: HeroProps) {
               Maddox
             </text>
           </svg>
-        </div>
+        </motion.div>
       </motion.div>
     </motion.section>
   );

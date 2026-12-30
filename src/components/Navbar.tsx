@@ -1,76 +1,117 @@
 "use client";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBars, faTimes } from "@fortawesome/free-solid-svg-icons";
 import { motion, AnimatePresence } from "framer-motion";
 
+const navItems = [
+  { name: "Home", href: "/", section: "home" },
+  { name: "About", href: "#about", section: "about" },
+  { name: "Project", href: "#projectsection", section: "projectsection" },
+  { name: "Experience", href: "#experience", section: "experience" },
+  { name: "Connect-me", href: "#contact", section: "contact" },
+];
+
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isOnDarkSection, setIsOnDarkSection] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [active, setActive] = useState("home");
+  // Set while the page is travelling to a clicked section, so the bar goes
+  // straight there instead of stopping at every section on the way.
+  const travelling = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pathname = usePathname();
+
+  const settleIn = (ms: number) => {
+    if (travelling.current) clearTimeout(travelling.current);
+    travelling.current = setTimeout(() => {
+      travelling.current = null;
+    }, ms);
+  };
+
+  const select = (section: string) => {
+    setActive(section);
+    settleIn(800);
+  };
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
   };
 
-  // Detect if we're on a dark section (contact section)
+  // Match the links to whichever section is behind the navbar
   useEffect(() => {
     const handleScroll = () => {
-      const scrollY = window.scrollY;
-      const windowHeight = window.innerHeight;
-      const documentHeight = document.documentElement.scrollHeight;
-      
-      // Contact section is at the bottom part of the page
-      const contactSectionStart = documentHeight - windowHeight * 1.5;
-      
-      setIsOnDarkSection(scrollY >= contactSectionStart);
+      const section = document
+        .elementsFromPoint(window.innerWidth / 2, 40)
+        .map((element) => element.closest<HTMLElement>("[data-nav-theme]"))
+        .find(Boolean);
+
+      setIsOnDarkSection(section?.dataset.navTheme === "dark");
+      setIsScrolled(window.scrollY > 40);
+
+      if (travelling.current) {
+        settleIn(200);
+        return;
+      }
+      const current = navItems.findLast(({ section: id }) => {
+        const top = document.getElementById(id)?.getBoundingClientRect().top;
+        return top !== undefined && top <= window.innerHeight * 0.4;
+      });
+      setActive(current?.section ?? "home");
     };
 
     window.addEventListener('scroll', handleScroll);
     handleScroll(); // Check initial position
     
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [pathname]);
 
-  const navItems = [
-    { name: "Home", href: "/" },
-    { name: "About", href: "#about" },
-    { name: "Project", href: "#projectsection" },
-  ];
+  // Project pages carry their own theme and back link.
+  if (pathname.startsWith("/projects/")) return null;
 
   return (
     <>
-      <nav className="fixed top-0 left-0 right-0 w-full sm:px-[72px] px-[5%] flex items-center justify-between py-4 z-50 bg-transparent">
+      {/* layoutRoot keeps the sliding bar steady while the page scrolls underneath */}
+      <motion.nav layoutRoot className={`fixed top-0 left-0 right-0 w-full lg:px-[72px] px-[5%] flex items-center justify-between py-4 z-50 transition-colors duration-300 ${
+        !isScrolled && !isMenuOpen
+          ? 'bg-transparent'
+          : isOnDarkSection
+            ? 'bg-black/60 backdrop-blur-md'
+            : 'bg-white/85 backdrop-blur-md'
+      }`}>
         <Link href="/" className="">
-          <img src="/Logo.svg" alt="Logo" className="h-16" />
+          <img src="/Logo.svg" alt="Logo" className="h-12 md:h-16" />
         </Link>
         
         {/* Desktop Menu */}
         <div className="md:flex hidden items-center gap-8 relative">
-          <div className={`flex items-center gap-6 text-2xl font-medium transition-colors duration-300 ${
+          <div className={`flex items-center gap-2 lg:gap-6 text-xl lg:text-2xl font-medium transition-colors duration-300 ${
             isOnDarkSection ? 'text-white' : 'text-black'
           }`}>
             {navItems.map((item) => (
               <Link 
                 key={item.name}
                 href={item.href}
+                onClick={() => select(item.section)}
+                aria-current={active === item.section ? "location" : undefined}
                 className={`relative px-4 py-2 transition-colors duration-200 ${
                   isOnDarkSection ? 'text-white hover:text-gray-300' : 'text-black hover:text-black'
                 }`}
               >
                 {item.name}
-                {pathname === item.href && (
+                {active === item.section && (
                   <motion.div
-                    className={`absolute bottom-[8px] left-0 right-0 w-20 place-self-center h-1 rounded-full ${
+                    className={`absolute bottom-1 inset-x-4 h-1 ${
                       isOnDarkSection ? 'bg-white' : 'bg-black'
                     }`}
                     layoutId="underline"
+                    style={{ borderRadius: 2 }}
                     transition={{
                       type: "spring",
-                      stiffness: 500,
-                      damping: 30
+                      stiffness: 380,
+                      damping: 34
                     }}
                   />
                 )}
@@ -118,6 +159,7 @@ export default function Navbar() {
               isOnDarkSection ? 'text-white' : 'text-black'
             }`}
             aria-label="Toggle menu"
+            aria-expanded={isMenuOpen}
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.95 }}
           >
@@ -129,7 +171,7 @@ export default function Navbar() {
             </motion.div>
           </motion.button>
         </div>
-      </nav>
+      </motion.nav>
 
       {/* Mobile Menu */}
       <AnimatePresence>
@@ -163,9 +205,12 @@ export default function Navbar() {
                 >
                   <Link 
                     href={item.href}
-                    onClick={toggleMenu}
+                    onClick={() => {
+                      select(item.section);
+                      toggleMenu();
+                    }}
                     className={`block transition-colors duration-200 ${
-                      pathname === item.href ? 'text-black font-semibold' : 'text-black'
+                      active === item.section ? 'text-black font-bold' : 'text-black'
                     }`}
                   >
                     {item.name}

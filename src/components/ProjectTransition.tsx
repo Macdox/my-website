@@ -1,7 +1,7 @@
 'use client';
 
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { useRef, useMemo } from 'react';
+import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
+import { useRef, useMemo, useState } from 'react';
 
 export default function ProjectTransition() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -32,11 +32,16 @@ export default function ProjectTransition() {
     ["rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(255, 255, 255)"]
   );
   const whiteOverlay = useTransform(scrollYProgress, [0.7, 1], [0, 1]);
+  // The navbar reads this to keep its links visible as the section turns white
+  const [navTheme, setNavTheme] = useState('dark');
+  useMotionValueEvent(whiteOverlay, 'change', (value) => setNavTheme(value > 0.5 ? 'light' : 'dark'));
+
   const cornerOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
 
   return (
     <motion.div 
       ref={containerRef} 
+      data-nav-theme={navTheme}
       className="h-[200vh] flex items-center justify-center overflow-hidden sticky top-0"
       style={{ 
         backgroundColor,
@@ -77,18 +82,15 @@ export default function ProjectTransition() {
 
       {/* Main quote text - optimized */}
       <motion.div
-        className="text-center fixed inset-0 flex items-center justify-center px-12 md:px-20 lg:px-32 z-20 mx-12 md:mx-20 lg:mx-32"
+        className="text-center fixed inset-0 flex items-center justify-center z-20"
         style={{
           scale,
-          opacity: textOpacity,
-          willChange: 'transform, opacity'
+          opacity: textOpacity
         }}
       >
         <motion.h1 
-          className="text-sm md:text-2xl lg:text-3xl xl:text-4xl font-bold text-white tracking-wide select-none text-center leading-relaxed max-w-2xl mx-auto my-12"
-          style={{
-            willChange: 'transform'
-          }}
+          // Sized in vw because the parent scales this up to 3x while it is readable
+          className="w-[30vw] text-[2.5vw] md:text-[2vw] lg:text-[1.6vw] font-bold text-white tracking-wide select-none text-center leading-relaxed"
         >
           &ldquo;Design is not just what it looks like — design is how it works&rdquo;
         </motion.h1>

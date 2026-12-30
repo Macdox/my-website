@@ -19,8 +19,10 @@ export default function ContactSection() {
 
   return (
     <motion.section 
+      id='contact'
       ref={containerRef}
-      className="relative min-h-screen bg-black flex items-center justify-center overflow-hidden"
+      data-nav-theme="dark"
+      className="relative min-h-svh py-28 bg-black flex items-center justify-center overflow-hidden"
       style={{ opacity }}
     >
       {/* Animated Background Elements */}
@@ -79,7 +81,7 @@ export default function ContactSection() {
         style={{ scale, y }}
       >
         <motion.h2
-          className="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight"
+          className="text-[clamp(2.5rem,13vw,3.75rem)] md:text-7xl font-bold text-white mb-6 leading-tight"
           initial={{ opacity: 0, y: 50 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.2 }}
@@ -89,7 +91,7 @@ export default function ContactSection() {
         </motion.h2>
 
         <motion.p
-          className="text-gray-300 text-lg md:text-xl mb-12 max-w-lg mx-auto"
+          className="text-gray-300 text-lg md:text-xl mb-10 max-w-lg mx-auto"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.4 }}
@@ -115,23 +117,16 @@ export default function ContactSection() {
               whileTap={{ scale: 0.95 }}
             >
               {/* Button Background Animation */}
-              <motion.div
-                className="absolute inset-0 bg-white"
-                initial={{ x: "-100%" }}
-                whileHover={{ x: "0%" }}
-                transition={{ duration: 0.3 }}
-              />
+              <span className="absolute inset-0 bg-white -translate-x-full group-hover:translate-x-0 transition-transform duration-300" />
               
               {/* Button Content */}
               <span className="relative z-10 flex items-center gap-3 group-hover:text-black transition-colors duration-300">
                 SAY HELLO
-                <motion.svg
-                  className="w-5 h-5"
+                <svg
+                  className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-[5px]"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
-                  whileHover={{ x: 5 }}
-                  transition={{ duration: 0.2 }}
                 >
                   <path
                     strokeLinecap="round"
@@ -139,7 +134,7 @@ export default function ContactSection() {
                     strokeWidth={2}
                     d="M17 8l4 4m0 0l-4 4m4-4H3"
                   />
-                </motion.svg>
+                </svg>
               </span>
             </motion.button>
           </Link>
@@ -156,12 +151,13 @@ export default function ContactSection() {
           {[
             // { icon: 'fab fa-instagram', href: '#' },
             // { icon: 'fab fa-github', href: '' },
-            { icon: 'fab fa-linkedin', href: 'https://linkedin.com/in/tejas-najare' },
-            { icon: 'fab fa-discord', href: 'https://discord.com/users/664721063489568771' },
+            { name: 'LinkedIn', icon: 'fab fa-linkedin', href: 'https://linkedin.com/in/tejas-najare' },
+            { name: 'Discord', icon: 'fab fa-discord', href: 'https://discord.com/users/664721063489568771' },
           ].map((social, index) => (
             <motion.a
               key={index}
               href={social.href}
+              aria-label={social.name}
               className="w-12 h-12 bg-gray-800 hover:bg-white text-gray-300 hover:text-black rounded-full flex items-center justify-center transition-all duration-300"
               whileHover={{ scale: 1.1, rotate: 5 }}
               whileTap={{ scale: 0.9 }}

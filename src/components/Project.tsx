@@ -1,6 +1,18 @@
 import { motion } from "framer-motion";
-import Link from "next/link";
 import { useState } from "react";
+import { TransitionLink } from "./RouteTransition";
+
+// The typed intro only plays once per visit
+let introPlayed = false;
+
+// Each button hovers in the colours of the page it opens
+const HOVER = {
+  route: "hover:bg-[#b6ff3c] hover:text-[#0b1433]",
+  comic: "hover:bg-[#ffd600] hover:text-black",
+  physio: "hover:bg-[#074264]",
+  vr: "hover:bg-[#d7263d]",
+  kitchen: "hover:bg-[#ffc21a] hover:text-[#3a1508]",
+};
 
 // Wave animation component for the heading
 const WaveText = ({ text, className }: { text: string; className: string }) => {
@@ -10,7 +22,7 @@ const WaveText = ({ text, className }: { text: string; className: string }) => {
     hidden: { opacity: 0 },
     visible: () => ({
       opacity: 1,
-      transition: { staggerChildren: 0.1, delayChildren: 0.5 }
+      transition: { staggerChildren: 0.03, delayChildren: 0.05 }
     })
   };
 
@@ -61,31 +73,29 @@ const WaveText = ({ text, className }: { text: string; className: string }) => {
 };
 
 // Typing animation component for subheading
-const TypingText = ({ text, className, onComplete }: { text: string; className: string; onComplete?: () => void }) => {
-  const [displayText, setDisplayText] = useState("");
-  const [isComplete, setIsComplete] = useState(false);
+const TypingText = ({ text, className }: { text: string; className: string }) => {
+  const [displayText, setDisplayText] = useState(introPlayed ? text : "");
+  const [isComplete, setIsComplete] = useState(introPlayed);
   const [animationStarted, setAnimationStarted] = useState(false);
 
   const startTyping = () => {
-    if (animationStarted) return;
+    if (animationStarted || isComplete) return;
     
     setAnimationStarted(true);
     let index = 0;
     
     const typeChar = () => {
       if (index < text.length) {
-        setDisplayText(text.slice(0, index + 1));
-        index++;
+        index += 4;
+        setDisplayText(text.slice(0, index));
         setTimeout(typeChar, 20);
       } else {
         setIsComplete(true);
-        if (onComplete) {
-          setTimeout(() => onComplete(), 500);
-        }
+        introPlayed = true;
       }
     };
     
-    setTimeout(typeChar, 300); // Start after 0.3 second delay
+    setTimeout(typeChar, 150);
   };
 
   return (
@@ -94,7 +104,7 @@ const TypingText = ({ text, className, onComplete }: { text: string; className: 
       initial={{ opacity: 0 }}
       whileInView={{ 
         opacity: 1,
-        transition: { duration: 0.5, delay: 1.5 }
+        transition: { duration: 0.2 }
       }}
       onViewportEnter={startTyping}
       viewport={{ once: true }}
@@ -102,28 +112,33 @@ const TypingText = ({ text, className, onComplete }: { text: string; className: 
       {displayText}
       {!isComplete && animationStarted && (
         <motion.span
+          className="inline-block w-0"
           animate={{ opacity: [1, 0] }}
           transition={{ duration: 0.8, repeat: Infinity, repeatType: "reverse" }}
         >
           |
         </motion.span>
       )}
+      {/* Holds the full height from the start, so typing never pushes the cards down */}
+      <span className="invisible">{text.slice(displayText.length)}</span>
     </motion.p>
   );
 };
 
 export default function Project() {
-  const [showProjects, setShowProjects] = useState(false);
+  const [showProjects, setShowProjects] = useState(introPlayed);
 
   const projects = [
     {
       id: 1,
-      title:"Full stack College Festival Website",
-      description: "A comprehensive platform for managing college festivals, including event scheduling, ticketing, and user engagement features.(This project is live and Under Maintenance)",
+      title: "Pratishtha College Festival Website",
+      description: "A platform for managing college festivals, with event registration, secure payments, role-based access and an admin panel for users and events. (This project is live and under maintenance)",
       tech: ["NextJs", "Node.js", "Express", "MongoDB"],
       type: "Full Stack",
       category: "Event Management , registration",
-      website: "http://pratishtha.sakec.ac.in/"
+      page: "/projects/pratishtha",
+      pageLabel: "Pratishtha",
+      theme: "comic" as const
     },
     {
       id: 2,
@@ -132,18 +147,55 @@ export default function Project() {
       tech: ["React","TailwindCss", "API Integration"],
       type: "Frontend",
       category: "Healthcare",
-      website: "https://physiocuro.com/"
+      page: "/projects/physiocuro",
+      pageLabel: "PhysioCuro",
+      theme: "physio" as const
+    },
+    {
+      id: 3,
+      title: "TagAlong Ride Pooling",
+      description: "Preference-aware ride pooling that matches riders on the same route and splits fares by the segments each one uses. (This project is being built)",
+      tech: ["Flutter", "Node.js", "PostgreSQL", "Solidity"],
+      type: "In Progress",
+      category: "Mobility",
+      page: "/projects/tagalong",
+      pageLabel: "TagAlong",
+      theme: "route" as const
+    },
+    {
+      id: 4,
+      title: "MediVerse VR Medical Training",
+      description: "A VR prototype for exploring 3D anatomy and practising basic laparoscopic skills, with deep learning assessment proposed for a later stage. (This project is being built)",
+      tech: ["Unity", "C#", "Deep Learning"],
+      type: "In Progress",
+      category: "VR, Healthcare",
+      page: "/projects/mediverse",
+      pageLabel: "MediVerse",
+      theme: "vr" as const
+    },
+    {
+      id: 5,
+      title: "Kitchen Chaos",
+      description: "A 3D cooking game with order generation, recipe validation and scoring, plus difficulty levels I added to the course project it began as. Its page has a small version you can play.",
+      tech: ["Unity", "C#"],
+      type: "Game",
+      category: "Cooking, Order Management",
+      page: "/projects/kitchen-chaos",
+      pageLabel: "Kitchen Chaos",
+      theme: "kitchen" as const
     }
   ];
 
   return (
     <motion.div 
-      className="min-h-screen pt-20 bg-white relative z-10"
+      data-nav-theme="light"
+      className="min-h-screen pt-28 pb-20 bg-white relative z-10"
       id="projectsection"
       initial={{ opacity: 0 }}
       whileInView={{ opacity: 1 }}
-      transition={{ duration: 1, delay: 0.3 }}
+      transition={{ duration: 0.4 }}
       viewport={{ once: true }}
+      onViewportEnter={() => setShowProjects(true)}
     >
       <div className="max-w-6xl mx-auto px-6">
         <WaveText 
@@ -151,47 +203,51 @@ export default function Project() {
           className="text-4xl md:text-6xl font-bold text-center mb-8 text-black"
         />
         <TypingText 
-          text="Explore my portfolio featuring consulting platforms, healthcare solutions, and educational technology. Each project demonstrates my expertise in modern web development and user-centered design."
-          className="text-lg text-gray-600 text-center max-w-2xl mx-auto mb-16"
-          onComplete={() => setShowProjects(true)}
+          text="Explore my work across full-stack web platforms, healthcare, ride pooling, 3D games and VR training. Each project combines solid engineering with user-centered design."
+          className="text-base sm:text-lg text-gray-600 text-center max-w-2xl mx-auto mb-8 md:mb-16"
         />
         
         {/* Project grid with slide-in animation */}
         <motion.div 
-          className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-8 overflow-x-auto scrollbar-hide md:overflow-visible"
+          className="flex md:grid md:grid-cols-2 lg:grid-cols-6 gap-4 md:gap-8 -mx-6 px-6 py-4 md:mx-0 md:p-0 snap-x snap-mandatory scroll-px-6 md:snap-none overflow-x-auto scrollbar-hide md:overflow-visible"
           initial={{ opacity: 0, x: -100 }}
           animate={showProjects ? { 
             opacity: 1, 
             x: 0,
             transition: { 
-              duration: 0.8, 
-              ease: "easeOut",
-              staggerChildren: 0.2 
+              duration: 0.45, 
+              ease: "easeOut"
             }
           } : {}}
         >
           {projects.map((project, index) => (
             <motion.div
               key={project.id}
-              className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-6 h-auto border border-gray-200 hover:shadow-xl transition-shadow duration-300 flex-shrink-0 w-full md:w-auto"
+              className={`flex flex-col bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-6 h-auto border border-gray-200 hover:shadow-xl transition-shadow duration-300 flex-shrink-0 snap-start w-[86%] sm:w-[48%] md:w-auto md:last:col-span-2 ${
+                index < 3 ? "lg:col-span-2" : "lg:col-span-3 lg:last:col-span-3"
+              }`}
               initial={{ opacity: 0, x: -50 }}
               animate={showProjects ? {
                 opacity: 1,
                 x: 0,
                 transition: {
-                  duration: 0.6,
-                  delay: 0.3 + (index * 0.2),
+                  duration: 0.4,
+                  delay: index * 0.07,
                   ease: "easeOut"
                 }
               } : {}}
               whileHover={{ scale: 1.02, y: -5 }}
             >
               {/* Project Type Badge */}
-              <div className="flex justify-between items-start mb-4">
+              <div className="flex flex-wrap justify-between items-start gap-2 mb-4">
                 <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
                   project.type === 'Full Stack' 
                     ? 'bg-blue-100 text-blue-800' 
-                    : 'bg-green-100 text-green-800'
+                    : project.type === 'In Progress'
+                      ? 'bg-[#b6ff3c] text-[#0b1433]'
+                      : project.type === 'Game'
+                        ? 'bg-purple-100 text-purple-800'
+                        : 'bg-green-100 text-green-800'
                 }`}>
                   {project.type}
                 </span>
@@ -228,18 +284,23 @@ export default function Project() {
               </div>
 
               {/* View Project Button */}
-              <Link href={project.website} target="_blank" rel="noopener noreferrer">
-                <button className="w-full mt-4 bg-black text-white py-2 px-4 rounded-lg font-medium hover:bg-gray-800 transition-colors duration-200">
-                  View Project
-                </button>
-              </Link>
+              <div className="mt-auto pt-4">
+              <TransitionLink
+                href={project.page}
+                label={project.pageLabel}
+                theme={project.theme}
+                className={`block w-full bg-black text-white text-center py-2 px-4 rounded-lg font-medium transition-colors duration-200 ${HOVER[project.theme]}`}
+              >
+                View Project
+              </TransitionLink>
+              </div>
             </motion.div>
           ))}
         </motion.div>
 
         {/* Swipe indicator for mobile */}
         <motion.div 
-          className="md:hidden flex justify-center items-center gap-2 mt-8"
+          className="md:hidden flex justify-center items-center gap-2 mt-4"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 1 }}

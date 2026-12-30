@@ -39,3 +39,197 @@ body {
   display: none; /* Chrome, Safari and Opera */
 }
 
+
+/* TagAlong project page */
+.tagalong {
+  font-family: var(--font-inter), sans-serif;
+}
+
+.ta-display {
+  font-family: var(--font-spartan), sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* Two range inputs share one track: only their thumbs take the pointer. */
+.ta-stop {
+  position: absolute;
+  top: 56.5px;
+  left: -18px;
+  width: calc(100% + 36px);
+  height: 36px;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+  outline: none;
+}
+
+.ta-stop::-webkit-slider-thumb {
+  appearance: none;
+  width: 36px;
+  height: 36px;
+  border: 9px solid #b6ff3c;
+  border-radius: 50%;
+  background: #0b1433;
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.ta-stop::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  border: 9px solid #b6ff3c;
+  border-radius: 50%;
+  background: #0b1433;
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.ta-stop:active::-webkit-slider-thumb {
+  cursor: grabbing;
+}
+
+.ta-stop:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.ta-stop:focus-visible::-moz-range-thumb {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.ta-flow {
+  stroke-dasharray: 10 8;
+  animation: ta-flow 0.7s linear infinite;
+}
+
+@keyframes ta-flow {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ta-flow {
+    animation: none;
+  }
+}
+
+/* Pratishtha project page */
+.comic {
+  font-family: "Comic Neue", sans-serif;
+  font-weight: 700;
+}
+
+.comic-title {
+  font-family: "Luckiest Guy", "Comic Neue", sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  text-wrap: balance;
+  /* The font sits high in its line box */
+  padding-top: 0.14em;
+}
+
+.comic-dots {
+  background-image: radial-gradient(rgb(0 0 0 / 0.13) 1.4px, transparent 1.6px);
+  background-size: 14px 14px;
+}
+
+/* PhysioCuro project page */
+.physio {
+  font-family: "Rajdhani", sans-serif;
+}
+
+.physio h1,
+.physio h2 {
+  text-wrap: balance;
+}
+
+.physio-range {
+  appearance: none;
+  height: 44px;
+  background: linear-gradient(#ffffff59, #ffffff59) center / 100% 4px no-repeat;
+  cursor: grab;
+}
+
+.physio-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: #4db6ac;
+}
+
+.physio-range::-moz-range-thumb {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: #4db6ac;
+}
+
+/* Kitchen Chaos project page */
+.kitchen {
+  font-family: "Nunito", sans-serif;
+}
+
+.kitchen-title {
+  font-family: "Titan One", "Nunito", sans-serif;
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+.kitchen-tiles {
+  background-color: #f1eae5;
+  background-image:
+    linear-gradient(#ddd1ca 3px, transparent 3px),
+    linear-gradient(90deg, #ddd1ca 3px, transparent 3px);
+  background-size: 64px 64px;
+}
+
+/* MediVerse project page */
+.vr {
+  font-family: "Figtree", sans-serif;
+}
+
+.vr-title {
+  font-family: "Unbounded", "Figtree", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* Two overlapping lenses */
+.vr-lenses {
+  mask-image:
+    radial-gradient(ellipse 31% 49% at 32% 50%, #000 97%, transparent 100%),
+    radial-gradient(ellipse 31% 49% at 68% 50%, #000 97%, transparent 100%);
+}
+
+.vr-range {
+  appearance: none;
+  height: 44px;
+  background: linear-gradient(#4a0d1a55, #4a0d1a55) center / 100% 4px no-repeat;
+  cursor: grab;
+}
+
+.vr-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: #1d4fd7;
+}
+
+.vr-range::-moz-range-thumb {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: #1d4fd7;
+}

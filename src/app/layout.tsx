@@ -1,9 +1,11 @@
 import "./globals.css";
+import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import { Roboto } from "next/font/google";
 import LoaderOverlay from "@/components/LoaderOverlay";
 import LenisProvider from "@/components/LenisProvider";
 import LoadingScreen from "@/components/LoadingScreen";
+import { RouteTransitionProvider } from "@/components/RouteTransition";
 
 
 const roboto = Roboto({
@@ -11,6 +13,12 @@ const roboto = Roboto({
   subsets: ['latin'],
   display: 'swap',
 });
+
+export const metadata: Metadata = {
+  title: "Maddox - UI/UX Designer & Developer",
+  description:
+    "Portfolio of Maddox - UI/UX Designer and Developer. Showcasing modern web design and development projects.",
+};
 
 export default function RootLayout({
   children,
@@ -20,8 +28,6 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        <title>Maddox - UI/UX Designer & Developer</title>
-        <meta name="description" content="Portfolio of Maddox - UI/UX Designer and Developer. Showcasing modern web design and development projects." />
         <link rel="icon" type="image/svg+xml" href="/Logo.svg" />
         <link rel="icon" href="/Logo.svg" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -37,8 +43,10 @@ export default function RootLayout({
         <LoadingScreen />
         <LenisProvider>
           <LoaderOverlay />
-          <Navbar />
-          {children}
+          <RouteTransitionProvider>
+            <Navbar />
+            {children}
+          </RouteTransitionProvider>
         </LenisProvider>
       </body>
     </html>
