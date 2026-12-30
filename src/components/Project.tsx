@@ -133,15 +133,6 @@ export default function Project() {
       type: "Frontend",
       category: "Healthcare",
       website: "https://physiocuro.com/"
-    },
-    {
-      id: 3,
-      title: "EdTech Platform",
-      description: "Full-stack educational platform with course management, student tracking, and interactive learning.(This project is live and under Development phase)",
-      tech: ["React", "Node.js", "Express", "PostgreSQL", "Socket.io"],
-      type: "Full Stack",
-      category: "Education",
-      website: "https://spiroedu.com/"
     }
   ];
 
