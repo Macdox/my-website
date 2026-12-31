@@ -5,6 +5,7 @@ import AboutUs from "@/components/AboutUs";
 import Project from "@/components/Project";
 import Experience from "@/components/Experience";
 import ProjectTransition from "@/components/ProjectTransition";
+import FiverrSection from "@/components/FiverrSection";
 import ContactSection from "@/components/ContactSection";
 import Image from "next/image";
 import { useState, useEffect } from "react";
@@ -72,6 +73,7 @@ export default function Home() {
       <ProjectTransition />
       <Project/>
       <Experience />
+      <FiverrSection />
       <ContactSection />
     </div>
   );

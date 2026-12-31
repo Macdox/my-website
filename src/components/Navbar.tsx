@@ -56,7 +56,9 @@ export default function Navbar() {
         return;
       }
       const current = navItems.findLast(({ section: id }) => {
-        const top = document.getElementById(id)?.getBoundingClientRect().top;
+        // The Fiverr section has no link of its own, so it counts as Connect-me
+        const start = id === "contact" ? "fiverr" : id;
+        const top = document.getElementById(start)?.getBoundingClientRect().top;
         return top !== undefined && top <= window.innerHeight * 0.4;
       });
       setActive(current?.section ?? "home");
@@ -81,13 +83,13 @@ export default function Navbar() {
             ? 'bg-black/60 backdrop-blur-md'
             : 'bg-white/85 backdrop-blur-md'
       }`}>
-        <Link href="/" className="">
+        <Link href="/" className="shrink-0">
           <img src="/Logo.svg" alt="Logo" className="h-12 md:h-16" />
         </Link>
         
         {/* Desktop Menu */}
-        <div className="md:flex hidden items-center gap-8 relative">
-          <div className={`flex items-center gap-2 lg:gap-6 text-xl lg:text-2xl font-medium transition-colors duration-300 ${
+        <div className="md:flex hidden items-center gap-4 lg:gap-8 relative">
+          <div className={`flex items-center lg:gap-1 xl:gap-6 text-lg lg:text-2xl whitespace-nowrap font-medium transition-colors duration-300 ${
             isOnDarkSection ? 'text-white' : 'text-black'
           }`}>
             {navItems.map((item) => (
@@ -96,14 +98,14 @@ export default function Navbar() {
                 href={item.href}
                 onClick={() => select(item.section)}
                 aria-current={active === item.section ? "location" : undefined}
-                className={`relative px-4 py-2 transition-colors duration-200 ${
+                className={`relative px-2.5 lg:px-4 py-2 transition-colors duration-200 ${
                   isOnDarkSection ? 'text-white hover:text-gray-300' : 'text-black hover:text-black'
                 }`}
               >
                 {item.name}
                 {active === item.section && (
                   <motion.div
-                    className={`absolute bottom-1 inset-x-4 h-1 ${
+                    className={`absolute bottom-1 inset-x-2.5 lg:inset-x-4 h-1 ${
                       isOnDarkSection ? 'bg-white' : 'bg-black'
                     }`}
                     layoutId="underline"
